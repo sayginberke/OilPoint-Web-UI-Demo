@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_assistant') }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div><div class="sub">{{ t('assistant_sub') }}</div><h1>{{ t('assistant_title') }}</h1></div>
+  <span class="pill {{ 'ok' if ai_on else 'alert' }}">{{ t('ai_on') if ai_on else t('ai_off') }}</span>
+</div>
+<section class="card chat chat-page" data-chat data-url="{{ url_for('api_assistant') }}"
+  data-text='{{ {"hello": t("admin_hello"), "thinking": t("thinking"), "used": t("used_tools"), "error": t("ai_error"), "offline": t("offline_mode")}|tojson|forceescape }}'>
+  <div class="chat-log" aria-live="polite"></div>
+  <div class="chat-quick">
+    <button type="button" data-q="{{ t('q_admin1') }}">{{ t('q_admin1') }}</button>
+    <button type="button" data-q="{{ t('q_admin2') }}">{{ t('q_admin2') }}</button>
+    <button type="button" data-q="{{ t('q_admin3') }}">{{ t('q_admin3') }}</button>
+    <button type="button" data-q="{{ t('q_admin4') }}">{{ t('q_admin4') }}</button>
+  </div>
+  <form class="chat-form"><input aria-label="{{ t('ask_placeholder') }}" placeholder="{{ t('ask_placeholder') }}" autocomplete="off"><button class="btn" type="submit">{{ t('send') }}</button></form>
+</section>
+<script src="{{ url_for('static', filename='chat.js') }}"></script>
+{% endblock %}
