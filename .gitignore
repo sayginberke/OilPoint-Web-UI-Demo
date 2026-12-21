@@ -1,0 +1,7 @@
+oilpoint.db
+__pycache__/
+.venv/
+gemini_key.txt
+gemini_key.txt.txt
+gemini_model.txt
+paketler/
