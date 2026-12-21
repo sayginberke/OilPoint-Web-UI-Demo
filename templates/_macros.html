@@ -1,0 +1,8 @@
+{% macro switches() %}
+  <div class="switch" aria-label="Language">
+    <a href="{{ url_for('set_lang', code='tr') }}" class="{{ 'on' if lang == 'tr' }}">TR</a>
+    <a href="{{ url_for('set_lang', code='en') }}" class="{{ 'on' if lang == 'en' }}">EN</a>
+    <a href="{{ url_for('toggle_theme') }}">{{ t('light_theme') if theme == 'dark' else t('dark_theme') }}</a>
+  </div>
+{% endmacro %}
+{% macro navlink(endpoint, key) %}<a href="{{ url_for(endpoint) }}" class="{{ 'on' if request.endpoint == endpoint }}">{{ t(key) }}</a>{% endmacro %}

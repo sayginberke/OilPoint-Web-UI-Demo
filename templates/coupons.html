@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_coupons') }}{% endblock %}
+{% block content %}
+<div class="head"><div><div class="sub">{{ t('coupons_sub') }}</div><h1>{{ t('nav_coupons') }}</h1></div></div>
+<div class="grid g3">
+  {% for c in items %}
+    <div class="coupon"><small class="warn">{{ c.sponsor }}</small><br><strong>{{ rtitle(c) }} · {{ rvalue(c) }}</strong><br>
+      <span class="code">{{ c.code }}</span><br><span class="hint">{{ c.created_at|tarih }}</span></div>
+  {% else %}
+    <p class="hint">{{ t('no_coupons_yet') }} <a href="{{ url_for('rewards') }}">{{ t('go_rewards') }}</a></p>
+  {% endfor %}
+</div>
+{% endblock %}

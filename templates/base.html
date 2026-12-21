@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ theme }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}OilPoint{% endblock %} · OilPoint</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='fonts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% from "_macros.html" import switches, navlink with context %}
+{% block page %}
+<div class="layout">
+  {% if me and me.role == 'admin' %}
+  <nav class="side admin" aria-label="{{ t('admin') }}">
+    <div class="brand">{{ drop }}OilPoint</div>
+    <div class="tag">{{ t('admin')|upper }}</div>
+    {{ navlink('admin', 'nav_overview') }}
+    {{ navlink('admin_machines', 'nav_machines') }}
+    {{ navlink('admin_deposits', 'nav_deposits') }}
+    {{ navlink('admin_users', 'nav_users') }}
+    {{ navlink('admin_rewards', 'nav_admin_rewards') }}
+    {{ navlink('admin_assistant', 'nav_assistant') }}
+    <a href="{{ url_for('simulator') }}" target="_blank">{{ t('machine_sim') }} ↗</a>
+    <div class="bottom">{{ switches() }}<span>{{ me.name }} · <a href="{{ url_for('logout') }}">{{ t('logout') }}</a></span></div>
+  </nav>
+  {% else %}
+  <nav class="side" aria-label="Menu">
+    <div class="brand">{{ drop }}OilPoint</div>
+    {{ navlink('dashboard', 'nav_home') }}
+    {{ navlink('rewards', 'nav_rewards') }}
+    {{ navlink('coupons', 'nav_coupons') }}
+    {{ navlink('history', 'nav_history') }}
+    <a href="{{ url_for('simulator') }}" target="_blank">{{ t('machine_sim') }} ↗</a>
+    <div class="bottom">{{ switches() }}<span>{{ me.name }} · <a href="{{ url_for('logout') }}">{{ t('logout') }}</a></span></div>
+  </nav>
+  {% endif %}
+  <main>
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% if me and me.role != 'admin' %}{% include "_chat_bubble.html" %}{% endif %}
+{% endblock %}
+</body>
+</html>

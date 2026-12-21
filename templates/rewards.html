@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_rewards') }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div><div class="sub">{{ t('rewards_sub') }}</div><h1>{{ t('nav_rewards') }}</h1></div>
+  <div class="card dark" style="padding:12px 18px">{{ t('your_balance') }} <b class="num" style="font-size:22px">{{ me.points|tr_num }} {{ t('points') }}</b></div>
+</div>
+<nav class="cats" aria-label="{{ t('category') }}">
+  <a href="{{ url_for('rewards') }}" class="{{ 'on' if not cat }}">{{ t('cat_all') }}</a>
+  {% for key in categories %}<a href="{{ url_for('rewards', kategori=key) }}" class="{{ 'on' if key == cat }}">{{ t('cat_' ~ key) }}</a>{% endfor %}
+</nav>
+<div class="grid g4">
+  {% for r in items %}
+  <article class="reward">
+    <div class="top c-{{ r.category }}"><small>{{ r.sponsor }}</small><b>{{ rvalue(r) }}</b></div>
+    <div class="body">
+      <strong>{{ rtitle(r) }}</strong>
+      <span class="hint">{% if r.stock is none %}{{ t('unlimited') }}{% else %}{{ t('left_stock', n=r.stock) }}{% endif %}</span>
+      <div class="foot">
+        <span class="num" style="font-weight:700;font-size:17px">{{ r.cost|tr_num }} {{ t('points') }}</span>
+        {% if me.points >= r.cost and (r.stock is none or r.stock > 0) %}
+          <form method="post" action="{{ url_for('redeem', reward_id=r.id) }}"><button class="btn small" type="submit">{{ t('buy') }}</button></form>
+        {% elif r.stock is not none and r.stock <= 0 %}
+          <span class="warn" style="font-size:13px">{{ t('sold_out') }}</span>
+        {% else %}
+          <span class="warn" style="font-size:13px">{{ t('missing_points', n=(r.cost - me.points)|tr_num) }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<p class="hint">{{ t('rewards_note') }}</p>
+{% endblock %}

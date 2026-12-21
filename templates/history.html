@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_history') }}{% endblock %}
+{% block content %}
+<div class="head"><div><div class="sub">{{ t('history_sub') }}</div><h1>{{ t('nav_history') }}</h1></div></div>
+<div class="card tablewrap">
+  {% if rows %}
+  <table>
+    <tr><th>{{ t('date') }}</th><th>{{ t('machine') }}</th><th>{{ t('oil_col') }}</th><th>{{ t('other_col') }}</th><th>{{ t('points_col') }}</th><th>{{ t('status') }}</th></tr>
+    {% for d in rows %}
+      <tr><td>{{ d.created_at|tarih }}</td><td>{{ d.code }} · {{ d.location }}</td><td>{{ d.oil_l|litre }}</td><td>{{ d.other_l|litre }}</td>
+          <td class="{{ 'warn' if d.flagged else 'plus' }}">+{{ d.points }}</td>
+          <td>{% if d.flagged %}<span class="pill alert">{{ note_text(d.note) or t('flagged') }}</span>{% else %}<span class="pill ok">{{ t('normal') }}</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="hint">{{ t('no_deposits') }}</p>{% endif %}
+</div>
+{% endblock %}

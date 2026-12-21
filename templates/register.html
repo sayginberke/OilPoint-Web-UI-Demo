@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('register') }}{% endblock %}
+{% block page %}
+{% from "_macros.html" import switches with context %}
+<div class="auth">
+  <div class="card">
+    <div class="brand" style="color:var(--ink)">{{ drop }}OilPoint</div>
+    <h1 style="margin:0 0 16px;font-size:26px">{{ t('register') }}</h1>
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" style="margin-bottom:12px">{{ msg }}</div>{% endfor %}
+    <form method="post" class="stack">
+      <label>{{ t('full_name') }} <input name="name" required autofocus></label>
+      <label>{{ t('email') }} <input type="email" name="email" required></label>
+      <label>{{ t('password') }} <input type="password" name="password" minlength="4" required></label>
+      <button class="btn" type="submit">{{ t('create_account') }}</button>
+    </form>
+    <p class="hint">{{ t('have_account') }} <a href="{{ url_for('login') }}">{{ t('login') }}</a></p>
+  </div>
+  {{ switches() }}
+</div>
+{% endblock %}

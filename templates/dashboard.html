@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_home') }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div><div class="sub">{{ t('welcome') }} {{ me.name.split()[0] }}</div><h1>{{ t('app_tagline') }}</h1></div>
+  <a class="btn" href="{{ url_for('rewards') }}">{{ t('see_rewards') }}</a>
+</div>
+
+<div class="grid g3">
+  <div class="card dark span2">
+    <div class="sub" style="color:#B8C9BC">{{ t('balance') }}</div>
+    <div class="big num">{{ me.points|tr_num }}</div>
+    {% if next_reward %}
+      <div style="color:#F1C77A;font-size:14px;margin-top:6px">{{ t('left_for', reward=rtitle(next_reward), n=(next_reward.cost - me.points)|tr_num) }}</div>
+      <div class="bar" style="max-width:300px"><div style="width:{{ progress }}%"></div></div>
+    {% else %}
+      <div style="color:#F1C77A;font-size:14px;margin-top:6px">{{ t('all_rewards_reached') }}</div>
+    {% endif %}
+    <div class="mini">
+      <div><span>{{ t('recycled') }}</span><b>{{ total_l|litre }}</b></div>
+      <div><span>{{ t('deposit_count') }}</span><b>{{ count }}</b></div>
+      <div><span>{{ t('today_left') }}</span><b>{{ t('unlimited') if remaining is none else remaining|litre }}</b></div>
+    </div>
+  </div>
+  <div class="card qr">
+    <strong>{{ t('your_qr') }}</strong>
+    <div class="qrbox"><img src="{{ url_for('my_qr') }}" alt="{{ t('your_qr') }}"></div>
+    <span class="code" style="font-size:13px">{{ me.qr_token }}</span>
+    <span class="hint">{{ t('scan_hint') }}</span>
+  </div>
+</div>
+
+<div class="grid g3">
+  <div class="card span2">
+    <div class="head" style="align-items:center"><h2 style="margin:0">{{ t('recent_deposits') }}</h2><a href="{{ url_for('history') }}" class="hint">{{ t('see_all') }}</a></div>
+    {% for d in deposits %}
+      <div class="row">
+        <div class="grow"><strong>{{ d.location }} · {{ d.code }}</strong>
+          <small>{{ d.oil_l|litre }} {{ t('oil') }}{% if d.other_l %} · {{ d.other_l|litre }} {{ t('other_separated') }}{% endif %} · {{ d.created_at|tarih }}</small></div>
+        <span class="{{ 'warn' if d.flagged else 'plus' }}">+{{ d.points }}</span>
+      </div>
+    {% else %}
+      <p class="hint">{{ t('no_deposits') }}</p>
+    {% endfor %}
+  </div>
+  <div class="card warm">
+    <h2>{{ t('last_coupon') }}</h2>
+    {% if coupon %}
+      <div class="coupon"><small class="warn">{{ coupon.sponsor }}</small><br><strong>{{ rtitle(coupon) }}</strong><br><span class="code">{{ coupon.code }}</span></div>
+      <p><a href="{{ url_for('coupons') }}">{{ t('all_coupons') }}</a></p>
+    {% else %}
+      <p class="hint">{{ t('no_coupon') }}</p>
+    {% endif %}
+    <p class="hint">{{ t('rule_hint', n=points_per_liter) }}</p>
+  </div>
+</div>
+{% endblock %}
