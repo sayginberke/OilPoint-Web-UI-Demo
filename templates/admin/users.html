@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_users') }}{% endblock %}
+{% block content %}
+<div class="head"><div><div class="sub">{{ t('top_users') }}</div><h1>{{ t('nav_users') }}</h1></div></div>
+
+<div class="card warm">
+  <h2>{{ t('limit_settings') }}</h2>
+  <p class="hint" style="margin-top:0">{{ t('limit_global_hint') }}</p>
+  <form method="post" action="{{ url_for('set_daily_limit') }}" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+    <label>{{ t('limit') }} (L) <input name="limit" type="number" step="0.5" min="0.5" value="{{ daily_limit }}" style="width:120px"></label>
+    <button class="btn" type="submit">{{ t('save') }}</button>
+  </form>
+</div>
+
+<div class="card tablewrap">
+  <table>
+    <tr><th>{{ t('user') }}</th><th>{{ t('points_col') }}</th><th>{{ t('total') }}</th><th>{{ t('today') }}</th><th>{{ t('limit') }}</th><th>{{ t('actions') }}</th></tr>
+    {% for u in users %}
+      <tr>
+        <td><strong>{{ u.name }}</strong><br><span class="hint">{{ u.email }}</span></td>
+        <td>{{ u.points|tr_num }}</td>
+        <td>{{ u.total_l|litre }}</td>
+        <td>{{ u.today_l|litre }}</td>
+        <td>{% if u.no_limit %}<span class="pill ok">{{ t('no_limit') }}</span>
+            {% else %}<span class="pill alert">{{ t('limited') }} · {{ u.remaining|litre }}</span>{% endif %}</td>
+        <td>
+          {% if u.no_limit %}
+            <form class="inline" method="post" action="{{ url_for('user_limit', user_id=u.id, action='ac') }}"><button class="btn light small">{{ t('enable_limit') }}</button></form>
+          {% else %}
+            <form class="inline" method="post" action="{{ url_for('user_limit', user_id=u.id, action='kaldir') }}"><button class="btn light small">{{ t('remove_limit') }}</button></form>
+          {% endif %}
+          <form class="inline" method="post" action="{{ url_for('user_limit', user_id=u.id, action='sifirla') }}"><button class="btn light small">{{ t('reset_today') }}</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

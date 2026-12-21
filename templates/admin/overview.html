@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_overview') }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div><div class="sub">{{ t('all_machines') }}</div><h1>{{ t('nav_overview') }}</h1></div>
+  <a class="btn" href="{{ url_for('admin_rewards') }}">{{ t('add_reward') }}</a>
+</div>
+
+<div class="grid g4">
+  <div class="card"><div class="sub">{{ t('collected_oil') }}</div><div class="num stat">{{ stats.oil|litre }}</div><div class="hint">{{ t('all_deposits') }}</div></div>
+  <div class="card"><div class="sub">{{ t('active_users') }}</div><div class="num stat">{{ stats.users }}</div><div class="hint">{{ t('this_month') }}</div></div>
+  <div class="card"><div class="sub">{{ t('given_points') }}</div><div class="num stat">{{ stats.points|tr_num }}</div><div class="hint">1 L = {{ points_per_liter }} {{ t('points') }}</div></div>
+  <div class="card"><div class="sub">{{ t('used_coupons') }}</div><div class="num stat">{{ stats.coupons }}</div><div class="hint">{{ t('sponsor_rewards') }}</div></div>
+</div>
+
+<div class="grid g3">
+  <div class="card span2">
+    <div class="head" style="align-items:center"><h2 style="margin:0">{{ t('tank_levels') }}</h2><a class="hint" href="{{ url_for('admin_machines') }}">{{ t('see_all') }}</a></div>
+    {% for m in machines %}
+      <div class="row">
+        <div style="flex:0 0 170px"><strong>{{ m.code }}</strong><small>{{ m.location }}</small></div>
+        <div class="grow"><div class="bar light" role="img" aria-label="{{ t('oil_tank') }} {{ m.fill }}%"><div class="{{ '' if m.full else 'blue' }}" style="width:{{ m.fill }}%"></div></div></div>
+        <strong style="width:48px;text-align:right">%{{ m.fill }}</strong>
+        <span class="pill {{ 'alert' if m.full else 'ok' }}">{{ t('collect_now') if m.full else t('normal') }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="card warm">
+    <div class="head" style="align-items:center"><h2 style="margin:0">{{ t('flagged_deposits') }}</h2><a class="hint" href="{{ url_for('admin_deposits', filtre='isaretli') }}">{{ t('see_all') }}</a></div>
+    {% for d in flagged %}
+      <div class="row"><div class="grow"><strong>{{ d.name }}</strong><small>{{ d.code }} · {{ d.created_at|tarih }} · {{ note_text(d.note) }}</small></div><span class="warn">+{{ d.points }}</span></div>
+    {% else %}<p class="hint">{{ t('no_flagged') }}</p>{% endfor %}
+  </div>
+</div>
+
+<div class="card tablewrap">
+  <div class="head" style="align-items:center"><h2 style="margin:0">{{ t('recent_deposits') }}</h2><a class="hint" href="{{ url_for('admin_deposits') }}">{{ t('see_all') }}</a></div>
+  <table>
+    <tr><th>{{ t('date') }}</th><th>{{ t('user') }}</th><th>{{ t('machine') }}</th><th>{{ t('oil_col') }}</th><th>{{ t('other_col') }}</th><th>{{ t('points_col') }}</th></tr>
+    {% for d in recent %}
+      <tr><td>{{ d.created_at|tarih }}</td><td>{{ d.name }}</td><td>{{ d.code }}</td><td>{{ d.oil_l|litre }}</td><td>{{ d.other_l|litre }}</td>
+          <td class="{{ 'warn' if d.flagged else 'plus' }}">+{{ d.points }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

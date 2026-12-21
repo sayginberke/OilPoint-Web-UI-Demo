@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_machines') }}{% endblock %}
+{% block content %}
+<div class="head"><div><div class="sub">{{ t('all_machines') }}</div><h1>{{ t('nav_machines') }}</h1></div></div>
+<div class="grid g2">
+  {% for m in machines %}
+  <div class="card">
+    <div class="head" style="align-items:center">
+      <div><h2 style="margin:0">{{ m.code }}</h2><span class="hint">{{ m.location }}</span></div>
+      <span class="pill {{ 'alert' if m.full else 'ok' }}">{{ t('collect_now') if m.full else t('normal') }}</span>
+    </div>
+    <div style="margin-top:14px">
+      <div class="head"><span>{{ t('oil_tank') }}</span><strong>{{ m.oil_l|litre }} / {{ m.oil_capacity_l|litre }} · %{{ m.fill }}</strong></div>
+      <div class="bar light"><div class="{{ '' if m.fill >= 80 else 'blue' }}" style="width:{{ m.fill }}%"></div></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="head"><span>{{ t('water_tank') }}</span><strong>{{ m.water_l|litre }} / {{ m.water_capacity_l|litre }} · %{{ m.wfill }}</strong></div>
+      <div class="bar light"><div class="{{ '' if m.wfill >= 80 else 'blue' }}" style="width:{{ m.wfill }}%"></div></div>
+    </div>
+    <form method="post" action="{{ url_for('empty_machine', machine_id=m.id) }}" style="margin-top:16px">
+      <button class="btn light small" type="submit">{{ t('emptied') }}</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

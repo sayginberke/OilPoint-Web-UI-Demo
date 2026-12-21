@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_admin_rewards') }}{% endblock %}
+{% block content %}
+<div class="head"><div><div class="sub">{{ t('rewards_sub') }}</div><h1>{{ t('nav_admin_rewards') }}</h1></div></div>
+
+<div class="card tablewrap">
+  <table>
+    <tr><th>{{ t('sponsor') }}</th><th>{{ t('reward') }}</th><th>{{ t('category') }}</th><th>{{ t('points_col') }}</th><th>{{ t('stock') }}</th><th>{{ t('status') }}</th><th></th></tr>
+    {% for r in rows %}
+      <tr style="{{ '' if r.active else 'opacity:.55' }}">
+        <td>{{ r.sponsor }}</td><td>{{ rtitle(r) }} · {{ rvalue(r) }}</td><td>{{ t('cat_' ~ r.category) }}</td>
+        <td>{{ r.cost|tr_num }}</td><td>{{ t('unlimited') if r.stock is none else r.stock }}</td>
+        <td><span class="pill {{ 'ok' if r.active else 'alert' }}">{{ t('active') if r.active else t('hidden') }}</span></td>
+        <td><form class="inline" method="post" action="{{ url_for('toggle_reward', reward_id=r.id) }}"><button class="btn light small">{{ t('hide') if r.active else t('show') }}</button></form></td>
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>{{ t('add_reward') }}</h2>
+  <form method="post" action="{{ url_for('add_reward') }}" class="grid g4" style="align-items:end">
+    <label>{{ t('sponsor') }} <input name="sponsor" placeholder="[SPONSOR] MARKET"></label>
+    <label>{{ t('reward_name') }} (TR) <input name="title" required placeholder="Market alışveriş kuponu"></label>
+    <label>{{ t('reward_name') }} (EN) <input name="title_en" placeholder="Grocery voucher"></label>
+    <label>{{ t('value') }} <input name="value" placeholder="300 TL"></label>
+    <label>{{ t('points_col') }} <input name="cost" type="number" min="1" required placeholder="1500"></label>
+    <label>{{ t('stock_hint') }} <input name="stock" type="number" min="0"></label>
+    <label>{{ t('category') }} <select name="category">{% for key in categories %}<option value="{{ key }}">{{ t('cat_' ~ key) }}</option>{% endfor %}</select></label>
+    <button class="btn" type="submit">{{ t('add') }}</button>
+  </form>
+</div>
+{% endblock %}
