@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ t('machine_sim') }}{% endblock %}
+{% block page %}
+{% from "_macros.html" import switches with context %}
+<div class="machine">
+  <div class="head">
+    <div class="brand" style="margin:0">{{ drop }}OilPoint · {{ t('machine_sim') }}</div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="hint">{{ t('sim_sub') }}</span>{{ switches() }}</div>
+  </div>
+  <h1 style="margin:0;font-size:28px">{{ t('sim_title') }}</h1>
+
+  <div class="grid g3">
+    <div class="card">
+      <form method="post" class="stack" id="sim">
+        <label>{{ t('machine') }}
+          <select name="machine_id">{% for m in machines %}<option value="{{ m.id }}" {{ 'selected' if (form.get('machine_id') or '1')|int == m.id }}>{{ m.code }} · {{ m.location }}</option>{% endfor %}</select>
+        </label>
+        <label>{{ t('sim_user') }}
+          <select name="qr_token" id="user">{% for u in users %}<option value="{{ u.qr_token }}" data-remaining="{{ u.remaining }}" {{ 'selected' if form.get('qr_token') == u.qr_token }}>{{ u.name }}</option>{% endfor %}</select>
+        </label>
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#A9BCAE;margin-bottom:6px">{{ t('sim_quick') }}</div>
+          <div class="quick">
+            <button type="button" data-oil="0.8" data-other="0">{{ t('sim_pure') }}</button>
+            <button type="button" data-oil="0.3" data-other="0.6">{{ t('sim_mixed') }}</button>
+            <button type="button" data-oil="0" data-other="0.7">{{ t('sim_water') }}</button>
+          </div>
+        </div>
+        <label>{{ t('sim_measured_oil') }} <input name="oil_l" id="oil" type="number" step="0.1" min="0" max="20" value="{{ form.get('oil_l', '0.8') }}" required></label>
+        <label>{{ t('sim_measured_other') }} <input name="other_l" id="other" type="number" step="0.1" min="0" max="20" value="{{ form.get('other_l', '0') }}" required></label>
+        <button class="btn amber" type="submit">{{ t('sim_save') }}</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>{{ t('sim_preview') }}</h2>
+      <div class="calc" aria-live="polite">
+        <span>{{ t('sim_measured_oil') }}</span><b id="p-oil">–</b>
+        <span>{{ t('sim_left') }}</span><b id="p-left">–</b>
+        <span>{{ t('sim_counted') }}</span><b id="p-counted">–</b>
+        <span>{{ t('sim_rate') }}</span><b>{{ points_per_liter }} {{ t('points') }}</b>
+        <span class="total">{{ t('points_col') }}</span><b class="total num" id="p-points" style="color:var(--amber)">–</b>
+      </div>
+      <p class="hint" id="p-warn" style="color:#F1C77A;font-weight:600"></p>
+      <p class="hint">{{ t('sim_api') }}</p>
+    </div>
+
+    {% if result %}
+      {% if result.ok %}
+        <div class="card result {{ 'bad' if result.flagged }}">
+          <div class="tag" style="margin:0">{{ t('sim_flagged') if result.flagged else t('sim_done') }}</div>
+          <p style="margin:8px 0 0">{{ result.user }}</p>
+          <div class="big num">+{{ result.points }}</div>
+          <p style="margin:4px 0 12px;font-weight:600">{{ t('sim_added') }} {{ result.balance|tr_num }}</p>
+          <div class="calc">
+            <span>{{ t('oil_tank') }}</span><b>{{ result.oil_l|litre }}</b>
+            <span>{{ t('water_tank') }}</span><b>{{ result.other_l|litre }}</b>
+            <span>{{ t('sim_counted') }}</span><b>{{ result.counted_l|litre }}</b>
+          </div>
+          {% if result.note %}<p style="color:#F1C77A;font-weight:600">{{ result.note }}</p>{% endif %}
+        </div>
+      {% else %}
+        <div class="card result bad"><h2>{{ t('error') }}</h2><p>{{ result.error }}</p></div>
+      {% endif %}
+    {% else %}
+      <div class="card">
+        <h2>{{ t('how_it_works') }}</h2>
+        <ol style="margin:0;padding-left:18px;line-height:1.9;color:#DDE7DF">
+          <li>{{ t('how1') }}</li>
+          <li>{{ t('how2') }}</li>
+          <li>{{ t('how3') }}</li>
+          <li>{{ t('how4') }}</li>
+        </ol>
+      </div>
+    {% endif %}
+  </div>
+</div>
+<script>
+(function () {
+  var RATE = {{ points_per_liter }}, lang = "{{ lang }}";
+  var unlimited = "{{ t('unlimited') }}", noteMixed = "{{ t('note_mixed') }}", noteLimit = "{{ t('note_limit') }}";
+  var oil = document.getElementById("oil"), other = document.getElementById("other"), user = document.getElementById("user");
+  function L(v) { var s = v.toFixed(1); return (lang === "en" ? s : s.replace(".", ",")) + " L"; }
+  function update() {
+    var o = Math.max(0, parseFloat(oil.value) || 0), w = Math.max(0, parseFloat(other.value) || 0);
+    var r = user.options[user.selectedIndex].getAttribute("data-remaining");
+    var left = r === "" ? null : parseFloat(r);
+    var counted = left === null ? o : Math.min(o, left);
+    document.getElementById("p-oil").textContent = L(o);
+    document.getElementById("p-left").textContent = left === null ? unlimited : L(left);
+    document.getElementById("p-counted").textContent = L(counted);
+    document.getElementById("p-points").textContent = "+" + Math.round(counted * RATE);
+    var warn = [];
+    if (w > o) warn.push(noteMixed);
+    if (counted < o) warn.push(noteLimit);
+    document.getElementById("p-warn").textContent = warn.join(" · ");
+  }
+  [oil, other, user].forEach(function (el) { el.addEventListener("input", update); el.addEventListener("change", update); });
+  document.querySelectorAll(".quick button").forEach(function (b) {
+    b.addEventListener("click", function () { oil.value = b.getAttribute("data-oil"); other.value = b.getAttribute("data-other"); update(); });
+  });
+  update();
+})();
+</script>
+{% endblock %}
