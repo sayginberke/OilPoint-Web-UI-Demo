@@ -438,7 +438,10 @@ def redeem(reward_id):
     reward = db.execute("SELECT * FROM rewards WHERE id = ? AND active = 1", (reward_id,)).fetchone()
     if reward is None:
         abort(404)
-    if me["points"] < reward["cost"]:
+    if request.form.get("confirm") != "1":
+        # US-10: onay penceresinden gelmeyen istek puan harcamaz
+        flash(t("msg_confirm_needed"), "error")
+    elif me["points"] < reward["cost"]:
         flash(t("msg_not_enough"), "error")
     elif reward["stock"] is not None and reward["stock"] <= 0:
         flash(t("msg_sold_out"), "error")

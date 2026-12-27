@@ -123,6 +123,13 @@ T = {
     "sim_added": ("puan hesabına eklendi · yeni bakiye", "points added · new balance"),
     "sim_api": ("Gerçek makine aynı işlemi POST /api/deposit ile, X-Machine-Key başlığında kendi anahtarını göndererek yapar.",
                 "The real machine does the same via POST /api/deposit, sending its own key in the X-Machine-Key header."),
+    # US-10 ödül onayı
+    "confirm_title": ("Ödülü onayla", "Confirm reward"),
+    "confirm_cost": ("Fiyat", "Price"),
+    "confirm_after": ("İşlemden sonra kalan puan", "Points left afterwards"),
+    "confirm": ("Onayla", "Confirm"),
+    "cancel": ("Vazgeç", "Cancel"),
+    "msg_confirm_needed": ("Ödülü almak için onaylaman gerekiyor.", "Please confirm to get the reward."),
     # US-09 makine anahtarı
     "machine_key": ("Makine anahtarı", "Machine key"),
     "machine_key_hint": ("Makine her dökümde bu anahtarı X-Machine-Key başlığıyla gönderir. Kimseyle paylaşmayın.",

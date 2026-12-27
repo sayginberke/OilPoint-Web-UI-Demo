@@ -19,7 +19,11 @@
       <div class="foot">
         <span class="num" style="font-weight:700;font-size:17px">{{ r.cost|tr_num }} {{ t('points') }}</span>
         {% if me.points >= r.cost and (r.stock is none or r.stock > 0) %}
-          <form method="post" action="{{ url_for('redeem', reward_id=r.id) }}"><button class="btn small" type="submit">{{ t('buy') }}</button></form>
+          <button class="btn small" type="button" data-confirm
+            data-action="{{ url_for('redeem', reward_id=r.id) }}"
+            data-title="{{ rtitle(r) }} · {{ rvalue(r) }}"
+            data-cost="{{ r.cost|tr_num }} {{ t('points') }}"
+            data-after="{{ (me.points - r.cost)|tr_num }} {{ t('points') }}">{{ t('buy') }}</button>
         {% elif r.stock is not none and r.stock <= 0 %}
           <span class="warn" style="font-size:13px">{{ t('sold_out') }}</span>
         {% else %}
@@ -31,4 +35,35 @@
   {% endfor %}
 </div>
 <p class="hint">{{ t('rewards_note') }}</p>
+
+<dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-title">
+  <form method="post" id="confirm-form">
+    <input type="hidden" name="confirm" value="1">
+    <h2 id="confirm-title">{{ t('confirm_title') }}</h2>
+    <div class="calc confirm-rows">
+      <span>{{ t('reward') }}</span><b id="c-title"></b>
+      <span>{{ t('confirm_cost') }}</span><b id="c-cost"></b>
+      <span>{{ t('confirm_after') }}</span><b id="c-after"></b>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn light" type="button" id="confirm-cancel">{{ t('cancel') }}</button>
+      <button class="btn" type="submit">{{ t('confirm') }}</button>
+    </div>
+  </form>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById("confirm-dialog"), form = document.getElementById("confirm-form");
+  document.querySelectorAll("[data-confirm]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      form.action = b.getAttribute("data-action");
+      document.getElementById("c-title").textContent = b.getAttribute("data-title");
+      document.getElementById("c-cost").textContent = b.getAttribute("data-cost");
+      document.getElementById("c-after").textContent = b.getAttribute("data-after");
+      dlg.showModal();
+    });
+  });
+  document.getElementById("confirm-cancel").addEventListener("click", function () { dlg.close(); });
+})();
+</script>
 {% endblock %}
