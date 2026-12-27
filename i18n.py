@@ -121,7 +121,12 @@ T = {
     "sim_done": ("DÖKÜM KAYDEDİLDİ", "DEPOSIT SAVED"),
     "sim_flagged": ("İŞARETLİ DÖKÜM", "FLAGGED DEPOSIT"),
     "sim_added": ("puan hesabına eklendi · yeni bakiye", "points added · new balance"),
-    "sim_api": ("Gerçek makine aynı işlemi POST /api/deposit ile yapar.", "The real machine does the same via POST /api/deposit."),
+    "sim_api": ("Gerçek makine aynı işlemi POST /api/deposit ile, X-Machine-Key başlığında kendi anahtarını göndererek yapar.",
+                "The real machine does the same via POST /api/deposit, sending its own key in the X-Machine-Key header."),
+    # US-09 makine anahtarı
+    "machine_key": ("Makine anahtarı", "Machine key"),
+    "machine_key_hint": ("Makine her dökümde bu anahtarı X-Machine-Key başlığıyla gönderir. Kimseyle paylaşmayın.",
+                         "The machine sends this key in the X-Machine-Key header with every deposit. Do not share it."),
     "error": ("Hata", "Error"),
     # AI asistanları
     "nav_assistant": ("AI asistan", "AI assistant"),

@@ -17,6 +17,11 @@
       <div class="head"><span>{{ t('water_tank') }}</span><strong>{{ m.water_l|litre }} / {{ m.water_capacity_l|litre }} · %{{ m.wfill }}</strong></div>
       <div class="bar light"><div class="{{ '' if m.wfill >= 80 else 'blue' }}" style="width:{{ m.wfill }}%"></div></div>
     </div>
+    <details class="keybox">
+      <summary>{{ t('machine_key') }}</summary>
+      <code class="code key">{{ m.api_key }}</code>
+      <p class="hint">{{ t('machine_key_hint') }}</p>
+    </details>
     <form method="post" action="{{ url_for('empty_machine', machine_id=m.id) }}" style="margin-top:16px">
       <button class="btn light small" type="submit">{{ t('emptied') }}</button>
     </form>

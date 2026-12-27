@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS machines (
     oil_l REAL NOT NULL DEFAULT 0,
     oil_capacity_l REAL NOT NULL DEFAULT 100,
     water_l REAL NOT NULL DEFAULT 0,
-    water_capacity_l REAL NOT NULL DEFAULT 50
+    water_capacity_l REAL NOT NULL DEFAULT 50,
+    api_key TEXT                                -- makinenin gizli anahtarı (X-Machine-Key)
 );
 
 CREATE TABLE IF NOT EXISTS deposits (

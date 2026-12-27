@@ -140,3 +140,7 @@ td .btn{margin:2px 0}
 .chat-float{position:fixed;right:24px;bottom:94px;width:min(380px,calc(100vw - 32px));height:min(520px,calc(100vh - 130px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:20}
 .chat-float[hidden]{display:none}
 .chat-head{display:flex;align-items:center;gap:10px;font-size:16px}
+/* US-09 makine anahtarı */
+.keybox{margin-top:14px;border-top:1px solid var(--line-soft);padding-top:12px}
+.keybox summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.keybox .key{display:block;margin-top:8px;font-size:13px;letter-spacing:0;word-break:break-all;background:var(--line-soft);color:var(--ink);border-radius:8px;padding:8px 10px;user-select:all}

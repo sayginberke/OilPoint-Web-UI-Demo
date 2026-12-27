@@ -2,7 +2,9 @@
 
 Çalıştırmak için:  python app.py   ->  http://localhost:5000
 """
+import hmac
 import io
+import math
 import os
 import random
 import secrets
@@ -64,15 +66,24 @@ def init_db():
     _add_column_if_missing(db, "users", "limit_reset_at", "limit_reset_at TEXT")
     _add_column_if_missing(db, "rewards", "title_en", "title_en TEXT")
     _add_column_if_missing(db, "rewards", "value_en", "value_en TEXT")
+    _add_column_if_missing(db, "machines", "api_key", "api_key TEXT")
     db.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('daily_limit_l', ?)", (str(DEFAULT_DAILY_LIMIT_L),))
     if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         seed(db)
+    # US-09: anahtarı olmayan her makineye (eski veritabanı dahil) ayrı, rastgele bir gizli anahtar ver
+    for (mid,) in db.execute("SELECT id FROM machines WHERE api_key IS NULL OR api_key = ''").fetchall():
+        db.execute("UPDATE machines SET api_key = ? WHERE id = ?", (new_machine_key(), mid))
     db.commit()
     db.close()
 
 
 def new_token():
     return "OP-" + secrets.token_hex(6).upper()
+
+
+def new_machine_key():
+    """Makinenin /api/deposit isteklerinde X-Machine-Key başlığıyla gönderdiği gizli anahtar."""
+    return "mk_" + secrets.token_hex(16)
 
 
 def seed(db):
@@ -253,6 +264,27 @@ def toggle_theme():
 
 
 # ================================================================ döküm mantığı
+MAX_DEPOSIT_L = 20.0  # tek dökümde kabul edilen en fazla toplam sıvı
+
+
+def parse_measurement(oil, other):
+    """Makine ölçümünü doğrular. Negatif, sayı olmayan ya da toplamı 20 L'yi geçen
+    değerlerde ValueError fırlatır; geçerliyse (yağ, diğer) litre döner."""
+    values = []
+    for v in (oil, other):
+        if isinstance(v, bool) or v is None:
+            raise ValueError("not a number")
+        if isinstance(v, str):
+            v = v.strip().replace(",", ".")
+        v = float(v)  # sayı değilse ValueError / TypeError
+        if math.isnan(v) or math.isinf(v) or v < 0:
+            raise ValueError("invalid amount")
+        values.append(round(v, 2))
+    if values[0] + values[1] > MAX_DEPOSIT_L:
+        raise ValueError("too much liquid")
+    return values[0], values[1]
+
+
 def calculate_points(user, oil_l):
     """Sadece puan hesabı (kayıt yok): sınır uygulanmış sayılan yağ ve puan."""
     remaining = remaining_today(user)
@@ -605,21 +637,20 @@ def api_assistant():
 
 # ================================================================ makine simülatörü
 @app.route("/makine", methods=["GET", "POST"])
+@admin_required
 def simulator():
-    """Gerçek makinenin yerine ölçümü elle girmeye ve puanı hesaplamaya yarar."""
+    """Gerçek makinenin yerine ölçümü elle girmeye ve puanı hesaplamaya yarar (sadece yönetici)."""
     db = get_db()
     result = None
     form = request.form.to_dict()
     if request.method == "POST":
         try:
-            oil = float(form.get("oil_l", "0").replace(",", "."))
-            other = float(form.get("other_l", "0").replace(",", "."))
-            if oil < 0 or other < 0 or oil + other > 20:
-                raise ValueError
-        except ValueError:
+            oil, other = parse_measurement(form.get("oil_l", "0"), form.get("other_l", "0"))
+            machine_id = int(form.get("machine_id", 1))
+        except (TypeError, ValueError):
             result = {"ok": False, "error": t("msg_bad_amount")}
         else:
-            result = process_deposit(form.get("qr_token", ""), int(form.get("machine_id", 1)), oil, other)
+            result = process_deposit(form.get("qr_token", ""), machine_id, oil, other)
     users = []
     for u in db.execute("SELECT * FROM users WHERE role = 'user' ORDER BY name").fetchall():
         rem = remaining_today(u)
@@ -631,13 +662,32 @@ def simulator():
 @app.route("/api/deposit", methods=["POST"])
 def api_deposit():
     """Gerçek makine (Arduino + Python köprüsü) buraya JSON gönderir:
-    {"machine_id": 1, "qr_token": "OP-...", "oil_l": 0.8, "other_l": 0.1}"""
-    data = request.get_json(silent=True) or {}
+    başlık  X-Machine-Key: <makinenin anahtarı>
+    gövde   {"machine_id": 1, "qr_token": "OP-...", "oil_l": 0.8, "other_l": 0.1}
+    Anahtar yoksa, yanlışsa ya da başka makineye aitse 401 döner ve hiçbir şey kaydedilmez."""
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    # 1) kimlik: anahtar bu makineye mi ait?
+    key = request.headers.get("X-Machine-Key", "")
     try:
-        result = process_deposit(data.get("qr_token", ""), int(data.get("machine_id", 0)),
-                                 float(data.get("oil_l", 0)), float(data.get("other_l", 0)))
+        machine_id = int(data.get("machine_id"))
     except (TypeError, ValueError):
-        return jsonify({"ok": False, "error": "invalid data"}), 400
+        machine_id = None
+    machine = None
+    if machine_id is not None:
+        machine = get_db().execute("SELECT id, api_key FROM machines WHERE id = ?", (machine_id,)).fetchone()
+    if not key or machine is None or not machine["api_key"] \
+            or not hmac.compare_digest(key.encode(), machine["api_key"].encode()):
+        return jsonify({"ok": False, "error": "unauthorized machine"}), 401
+    # 2) ölçüm: negatif, sayı olmayan ya da toplamı 20 L'yi geçen değerler reddedilir
+    if "oil_l" not in data:
+        return jsonify({"ok": False, "error": "invalid measurement"}), 400
+    try:
+        oil, other = parse_measurement(data.get("oil_l"), data.get("other_l", 0))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "error": "invalid measurement"}), 400
+    result = process_deposit(str(data.get("qr_token", "")), machine_id, oil, other)
     return jsonify(result), (200 if result["ok"] else 400)
 
 

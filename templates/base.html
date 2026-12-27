@@ -31,7 +31,6 @@
     {{ navlink('rewards', 'nav_rewards') }}
     {{ navlink('coupons', 'nav_coupons') }}
     {{ navlink('history', 'nav_history') }}
-    <a href="{{ url_for('simulator') }}" target="_blank">{{ t('machine_sim') }} ↗</a>
     <div class="bottom">{{ switches() }}<span>{{ me.name }} · <a href="{{ url_for('logout') }}">{{ t('logout') }}</a></span></div>
   </nav>
   {% endif %}
