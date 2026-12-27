@@ -317,7 +317,8 @@ def process_deposit(qr_token, machine_id, oil_l, other_l):
     db.execute("INSERT INTO deposits (user_id, machine_id, oil_l, other_l, points, flagged, note, created_at)"
                " VALUES (?,?,?,?,?,?,?,?)",
                (user["id"], machine_id, oil_l, other_l, points, 1 if notes else 0, note,
-                datetime.now().isoformat(timespec="seconds")))
+                # mikrosaniyeli: "bugünü sıfırla"dan hemen sonraki döküm de günlük kullanıma sayılsın
+                datetime.now().isoformat(timespec="microseconds")))
     db.execute("UPDATE users SET points = points + ? WHERE id = ?", (points, user["id"]))
     db.execute("UPDATE machines SET oil_l = MIN(oil_capacity_l, oil_l + ?), water_l = MIN(water_capacity_l, water_l + ?)"
                " WHERE id = ?", (oil_l, other_l, machine_id))
@@ -390,8 +391,15 @@ def logout():
 def dashboard():
     db = get_db()
     me = current_user()
-    deposits = db.execute("SELECT d.*, m.code, m.location FROM deposits d JOIN machines m ON m.id = d.machine_id"
-                          " WHERE d.user_id = ? ORDER BY d.created_at DESC LIMIT 5", (me["id"],)).fetchall()
+    rows = db.execute("SELECT d.*, m.code, m.location FROM deposits d JOIN machines m ON m.id = d.machine_id"
+                      " WHERE d.user_id = ? ORDER BY d.created_at DESC LIMIT 5", (me["id"],)).fetchall()
+    # US-12: sınır yüzünden puan kazandırmayan yağ = dökülen saf yağ - puana sayılan yağ (puan / 100)
+    deposits = []
+    for d in rows:
+        unpaid = 0.0
+        if d["note"] and "limit" in d["note"].split(","):
+            unpaid = max(0.0, round(d["oil_l"] - d["points"] / POINTS_PER_LITER, 2))
+        deposits.append({**dict(d), "unpaid_l": unpaid})
     total = db.execute("SELECT COALESCE(SUM(oil_l),0), COUNT(*) FROM deposits WHERE user_id = ?", (me["id"],)).fetchone()
     coupon = db.execute("SELECT c.*, r.title, r.title_en, r.sponsor FROM redemptions c JOIN rewards r ON r.id = c.reward_id"
                         " WHERE c.user_id = ? ORDER BY c.created_at DESC LIMIT 1", (me["id"],)).fetchone()

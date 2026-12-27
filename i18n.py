@@ -123,6 +123,8 @@ T = {
     "sim_added": ("puan hesabına eklendi · yeni bakiye", "points added · new balance"),
     "sim_api": ("Gerçek makine aynı işlemi POST /api/deposit ile, X-Machine-Key başlığında kendi anahtarını göndererek yapar.",
                 "The real machine does the same via POST /api/deposit, sending its own key in the X-Machine-Key header."),
+    # US-12 günlük sınır açıklaması
+    "limit_unpaid": ("Günlük sınır: {l} puan kazandırmadı", "Daily limit: {l} earned no points"),
     # US-11 makine konumları
     "machines_sub": ("Yağını götürebileceğin noktalar", "Where you can bring your oil"),
     "status_available": ("Uygun", "Available"),

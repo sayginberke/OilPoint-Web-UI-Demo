@@ -36,7 +36,8 @@
     {% for d in deposits %}
       <div class="row">
         <div class="grow"><strong>{{ d.location }} · {{ d.code }}</strong>
-          <small>{{ d.oil_l|litre }} {{ t('oil') }}{% if d.other_l %} · {{ d.other_l|litre }} {{ t('other_separated') }}{% endif %} · {{ d.created_at|tarih }}</small></div>
+          <small>{{ d.oil_l|litre }} {{ t('oil') }}{% if d.other_l %} · {{ d.other_l|litre }} {{ t('other_separated') }}{% endif %} · {{ d.created_at|tarih }}</small>
+          {% if d.unpaid_l > 0 %}<small class="limit-note">{{ t('limit_unpaid', l=d.unpaid_l|litre) }}</small>{% endif %}</div>
         <span class="{{ 'warn' if d.flagged else 'plus' }}">+{{ d.points }}</span>
       </div>
     {% else %}

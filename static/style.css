@@ -155,3 +155,5 @@ dialog.confirm h2{margin:0 0 14px;font-size:20px}
 .machine-spot{display:flex;align-items:center;gap:14px}
 .machine-spot .grow{flex:1;min-width:0}
 .machine-spot .pin{width:42px;height:42px;flex:none;border-radius:12px;background:var(--cat-blue);color:var(--cat-blue-ink);display:flex;align-items:center;justify-content:center}
+/* US-12 günlük sınır notu */
+.row small.limit-note{color:var(--amber-ink);font-weight:600;margin-top:2px}
