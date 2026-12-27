@@ -28,19 +28,20 @@ contains the software layer; a built-in machine simulator stands in for the hard
 ### Features
 **User panel**
 - Sign up / log in, personal QR code, points balance and progress to the next reward
-- Rewards marketplace with categories; redeeming a reward creates a coupon code
-- Coupons and full deposit history
+- Rewards marketplace with categories; redeeming asks for confirmation (reward, price, points left) and then creates a coupon code
+- Coupons and full deposit history; recent deposits explain how much oil earned no points because of the daily limit
+- Machines page: every machine's code, location and status (available / to be emptied soon at 80% full), no map, works offline
 
 **Admin panel**
 - Overview: collected oil, active users, points given, coupons used
-- Machines: oil and water tank levels, "time to collect" alert at 80%
+- Machines: oil and water tank levels, "time to collect" alert at 80%, and each machine's secret key
 - Deposits: all or flagged only (mixed liquid, over the daily limit)
 - Users: global daily limit, and per user: remove limit, turn it back on, reset today's usage
 - Rewards: add, hide or show sponsor rewards
 
-**Machine simulator** (`/makine`)
+**Machine simulator** (`/makine`, admin only)
 - Enter what the machine measures (pure oil and water/other in litres); points are previewed live and saved
-- The real machine would send the same data to `POST /api/deposit`
+- The real machine sends the same data to `POST /api/deposit` with its key (see below)
 
 **AI assistants (Gemini, function calling)**
 - Admin assistant: forecasts when machines will be full, finds suspicious users, suggests reward prices, writes a weekly report
@@ -74,6 +75,23 @@ the start scripts install from it without internet.
 | Admin | admin@oilpoint.local | admin123 |
 
 The database (`oilpoint.db`) is created with demo data on first run. Delete it to reset.
+
+### Machine API (`POST /api/deposit`)
+Every machine gets its own random secret key, shown to the admin on the Machines page.
+Existing databases get keys automatically on the next start. The machine must send its key in the
+`X-Machine-Key` header:
+
+```
+curl -X POST http://localhost:5000/api/deposit \
+  -H "Content-Type: application/json" -H "X-Machine-Key: <machine key>" \
+  -d '{"machine_id": 1, "qr_token": "OP-...", "oil_l": 0.8, "other_l": 0.1}'
+```
+
+- No key, a wrong key or another machine's key: `401`, nothing is saved
+- Negative, non-numeric or more than 20 L in total: `400`, nothing is saved
+- Unknown QR code: `400`
+
+Keep machine keys and `gemini_key.txt` out of git and out of screenshots.
 
 ### Turning on Gemini
 1. Get a free API key at https://aistudio.google.com/apikey
@@ -124,19 +142,20 @@ katmanını içeriyor; geliştirme ve demo sırasında donanımın yerini uygula
 ### Özellikler
 **Kullanıcı paneli**
 - Kayıt / giriş, kişisel QR kod, puan bakiyesi ve sıradaki ödüle ilerleme
-- Kategorili ödül pazarı; ödül alınca kupon kodu üretilir
-- Kuponlar ve tüm döküm geçmişi
+- Kategorili ödül pazarı; ödül almadan önce onay penceresi (ödül, fiyat, kalan puan) çıkar, onaylanınca kupon kodu üretilir
+- Kuponlar ve tüm döküm geçmişi; son dökümlerde günlük sınır yüzünden kaç litrenin puan kazandırmadığı yazar
+- Makineler sayfası: her makinenin kodu, konumu ve durumu (uygun / %80 dolunca yakında boşaltılacak); harita yok, internetsiz çalışır
 
 **Yönetici paneli**
 - Genel bakış: toplanan yağ, aktif kullanıcı, dağıtılan puan, kullanılan kupon
-- Makineler: yağ ve su tankı doluluğu, %80'de "toplama zamanı" uyarısı
+- Makineler: yağ ve su tankı doluluğu, %80'de "toplama zamanı" uyarısı ve her makinenin gizli anahtarı
 - Dökümler: hepsi ya da sadece işaretliler (karışık sıvı, günlük sınır aşımı)
 - Kullanıcılar: genel günlük sınır; kullanıcı bazında sınırı kaldırma, tekrar açma, bugünü sıfırlama
 - Ödüller: sponsor ödülü ekleme, gizleme, gösterme
 
-**Makine simülatörü** (`/makine`)
+**Makine simülatörü** (`/makine`, sadece yönetici)
 - Makinenin ölçtüğü saf yağ ve su/diğer miktarı girilir; puan canlı hesaplanır ve kaydedilir
-- Gerçek makine aynı veriyi `POST /api/deposit` adresine gönderir
+- Gerçek makine aynı veriyi kendi anahtarıyla `POST /api/deposit` adresine gönderir (aşağıya bak)
 
 **AI asistanları (Gemini, function calling)**
 - Yönetici asistanı: makinelerin ne zaman dolacağını tahmin eder, şüpheli kullanıcıları bulur, ödül fiyatı önerir, haftalık rapor yazar
@@ -172,6 +191,23 @@ yanına koy; başlatma dosyaları paketleri oradan kurar.
 | Yönetici | admin@oilpoint.local | admin123 |
 
 Veritabanı (`oilpoint.db`) ilk çalıştırmada örnek verilerle oluşur. Sıfırlamak için dosyayı sil.
+
+### Makine API'si (`POST /api/deposit`)
+Her makinenin rastgele üretilmiş ayrı bir gizli anahtarı var; yönetici bunu Makineler sayfasında görür.
+Mevcut veritabanlarındaki makineler de bir sonraki açılışta otomatik olarak anahtar alır. Makine anahtarını
+`X-Machine-Key` başlığında gönderir:
+
+```
+curl -X POST http://localhost:5000/api/deposit \
+  -H "Content-Type: application/json" -H "X-Machine-Key: <makine anahtarı>" \
+  -d '{"machine_id": 1, "qr_token": "OP-...", "oil_l": 0.8, "other_l": 0.1}'
+```
+
+- Anahtar yok, yanlış ya da başka makineye ait: `401`, hiçbir şey kaydedilmez
+- Negatif, sayı olmayan ya da toplamı 20 L'yi geçen ölçüm: `400`, hiçbir şey kaydedilmez
+- Tanınmayan QR kod: `400`
+
+Makine anahtarlarını ve `gemini_key.txt` dosyasını git'e koymayın, ekran görüntülerinde göstermeyin.
 
 ### Gemini'yi açmak
 1. https://aistudio.google.com/apikey adresinden ücretsiz bir API anahtarı al
