@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav_machines') }}{% endblock %}
+{% block content %}
+<div class="head"><div><div class="sub">{{ t('machines_sub') }}</div><h1>{{ t('nav_machines') }}</h1></div></div>
+<div class="grid g2">
+  {% for m in machines %}
+  <div class="card machine-spot">
+    <div class="pin" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    </div>
+    <div class="grow">
+      <h2 style="margin:0">{{ m.location }}</h2>
+      <span class="hint">{{ m.code }}</span>
+    </div>
+    <span class="pill {{ 'alert' if m.soon else 'ok' }}">{{ t('status_soon') if m.soon else t('status_available') }}</span>
+  </div>
+  {% endfor %}
+</div>
+<p class="hint">{{ t('machines_hint') }}</p>
+{% endblock %}

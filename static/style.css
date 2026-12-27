@@ -151,3 +151,7 @@ dialog.confirm h2{margin:0 0 14px;font-size:20px}
 .confirm-rows{margin-bottom:20px}
 .confirm-rows b{text-align:right}
 .confirm-actions{display:flex;gap:10px;justify-content:flex-end}
+/* US-11 makine konumları */
+.machine-spot{display:flex;align-items:center;gap:14px}
+.machine-spot .grow{flex:1;min-width:0}
+.machine-spot .pin{width:42px;height:42px;flex:none;border-radius:12px;background:var(--cat-blue);color:var(--cat-blue-ink);display:flex;align-items:center;justify-content:center}

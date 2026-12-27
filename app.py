@@ -458,6 +458,15 @@ def redeem(reward_id):
     return redirect(url_for("rewards"))
 
 
+@app.route("/makineler")
+@login_required
+def machines():
+    """US-11: kullanıcıya makinelerin yeri ve durumu (harita yok, internetsiz çalışır)."""
+    rows = [{"code": m["code"], "location": m["location"], "soon": agent.machine_needs_collection(m)}
+            for m in get_db().execute("SELECT * FROM machines ORDER BY id").fetchall()]
+    return render_template("machines.html", machines=rows)
+
+
 @app.route("/kuponlarim")
 @login_required
 def coupons():

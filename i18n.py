@@ -123,6 +123,12 @@ T = {
     "sim_added": ("puan hesabına eklendi · yeni bakiye", "points added · new balance"),
     "sim_api": ("Gerçek makine aynı işlemi POST /api/deposit ile, X-Machine-Key başlığında kendi anahtarını göndererek yapar.",
                 "The real machine does the same via POST /api/deposit, sending its own key in the X-Machine-Key header."),
+    # US-11 makine konumları
+    "machines_sub": ("Yağını götürebileceğin noktalar", "Where you can bring your oil"),
+    "status_available": ("Uygun", "Available"),
+    "status_soon": ("Yakında boşaltılacak", "To be emptied soon"),
+    "machines_hint": ("Yağ tankı %80 dolan makineler yakında boşaltılacak olarak görünür.",
+                      "Machines whose oil tank is 80% full are shown as to be emptied soon."),
     # US-10 ödül onayı
     "confirm_title": ("Ödülü onayla", "Confirm reward"),
     "confirm_cost": ("Fiyat", "Price"),

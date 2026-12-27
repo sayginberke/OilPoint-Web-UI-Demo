@@ -179,9 +179,14 @@ def tool_my_history(db, user_id, limit=10):
             "coupons": [dict(c) for c in coupons]}
 
 
+def machine_needs_collection(m):
+    """%80 kuralı: yağ tankı FULL_ALERT oranına ulaştıysa makine yakında boşaltılacak."""
+    return bool(m["oil_capacity_l"]) and m["oil_l"] / m["oil_capacity_l"] >= FULL_ALERT
+
+
 def tool_machines_public(db, user_id=None):
     return [{"code": m["code"], "location": m["location"],
-             "status": "almost full, may be collected soon" if m["oil_l"] / m["oil_capacity_l"] >= FULL_ALERT else "available"}
+             "status": "almost full, may be collected soon" if machine_needs_collection(m) else "available"}
             for m in db.execute("SELECT * FROM machines ORDER BY id").fetchall()]
 
 
