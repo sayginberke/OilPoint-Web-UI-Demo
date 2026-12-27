@@ -14,7 +14,6 @@ from datetime import date, datetime, timedelta
 
 POINTS_PER_LITER = 100
 FULL_ALERT = 0.80
-# AI Studio'daki ücretsiz Flash modeli; hata verirse gemini_model.txt ya da OILPOINT_MODEL ile değiştirin
 MODEL = os.environ.get("OILPOINT_MODEL", "gemini-3.5-flash-lite")
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -37,7 +36,6 @@ def model_name():
     return name.strip().replace("models/", "")
 
 
-# ================================================================ ortak yardımcılar
 def _daily_limit(db):
     row = db.execute("SELECT value FROM settings WHERE key = 'daily_limit_l'").fetchone()
     return float(row[0]) if row else 5.0
@@ -58,7 +56,6 @@ def _since(days):
     return (datetime.now() - timedelta(days=days)).isoformat(timespec="seconds")
 
 
-# ================================================================ yönetici araçları
 def tool_overview(db):
     return {
         "total_oil_l": round(db.execute("SELECT COALESCE(SUM(oil_l),0) FROM deposits").fetchone()[0], 1),
@@ -79,7 +76,7 @@ def tool_machine_forecast(db, days=30):
     for m in db.execute("SELECT * FROM machines ORDER BY id").fetchall():
         oil_in = db.execute("SELECT COALESCE(SUM(oil_l),0) FROM deposits WHERE machine_id = ? AND created_at > ?",
                             (m["id"], _since(days))).fetchone()[0]
-        rate = oil_in / days  # litre/gün
+        rate = oil_in / days
         fill = m["oil_l"] / m["oil_capacity_l"] if m["oil_capacity_l"] else 0
         to_alert = max(0.0, m["oil_capacity_l"] * FULL_ALERT - m["oil_l"])
         if fill >= FULL_ALERT:
@@ -149,7 +146,6 @@ ADMIN_TOOLS = {
 }
 
 
-# ================================================================ kullanıcı araçları (sadece kendi verisi)
 def tool_my_status(db, user_id):
     u = db.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     total = db.execute("SELECT COALESCE(SUM(oil_l),0), COUNT(*) FROM deposits WHERE user_id = ?", (user_id,)).fetchone()
@@ -208,7 +204,6 @@ USER_TOOLS = {
 }
 
 
-# ================================================================ Gemini ile agent döngüsü
 SYSTEM = {
     "admin": ("You are OilPoint's operations assistant for the admin (a municipality or the operating company). "
               "OilPoint machines collect used cooking oil from households; users earn points per litre of pure oil and "
@@ -273,7 +268,7 @@ def run_gemini(role, messages, db, user_id, lang, client=None):
             used.append(fc.name)
             try:
                 out = _call(tools, fc.name, fc.args, db, user_id) if fc.name in tools else {"error": "unknown tool"}
-            except Exception as exc:  # aracın hatası modele bildirilir
+            except Exception as exc:
                 out = {"error": str(exc)}
             results.append(types.Part.from_function_response(
                 name=fc.name, response={"result": json.loads(json.dumps(out, default=str))}, id=getattr(fc, "id", None)))
@@ -281,7 +276,6 @@ def run_gemini(role, messages, db, user_id, lang, client=None):
     return {"reply": "…", "tools": used, "mode": "gemini"}
 
 
-# ================================================================ çevrimdışı mod (anahtar yoksa)
 def _has(text, *words):
     return any(w in text for w in words)
 
@@ -364,7 +358,7 @@ def offline_user(q, db, user_id, lang):
     pts_word = "puan" if tr else "points"
     rew = tool_my_rewards(db, user_id)
     title = (lambda r: r["title"]) if tr else (lambda r: r["title_en"] or r["title"])
-    for r in rew["rewards"]:  # belirli bir ödülü soruyorsa
+    for r in rew["rewards"]:
         words = [w for w in (r["title"] + " " + (r["title_en"] or "") + " " + r["value"]).lower().split() if len(w) > 3]
         if any(w in q for w in words):
             if r["affordable"]:
@@ -414,7 +408,7 @@ def ask(role, messages, db, user_id, lang):
     if api_key():
         try:
             return run_gemini(role, messages, db, user_id, lang)
-        except Exception as exc:  # internet yoksa vb. çevrimdışı moda düş
+        except Exception as exc:
             fallback_note = f"{type(exc).__name__}: {exc}"[:300]
             print("[OilPoint] Gemini hatası, çevrimdışı moda geçildi:", fallback_note, flush=True)
         else:

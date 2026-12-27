@@ -3,7 +3,6 @@
 LANGS = ("tr", "en")
 
 T = {
-    # genel
     "app_tagline": ("Yağını getir, puanını kap", "Bring your oil, earn your points"),
     "login": ("Giriş yap", "Log in"),
     "logout": ("Çıkış", "Log out"),
@@ -22,18 +21,15 @@ T = {
     "points": ("puan", "points"),
     "unlimited": ("Sınırsız", "Unlimited"),
     "machine_sim": ("Makine simülatörü", "Machine simulator"),
-    # kullanıcı menüsü
     "nav_home": ("Ana sayfa", "Home"),
     "nav_rewards": ("Ödül pazarı", "Rewards"),
     "nav_coupons": ("Kuponlarım", "My coupons"),
     "nav_history": ("Döküm geçmişi", "Deposit history"),
-    # yönetici menüsü
     "nav_overview": ("Genel bakış", "Overview"),
     "nav_machines": ("Makineler", "Machines"),
     "nav_deposits": ("Dökümler", "Deposits"),
     "nav_users": ("Kullanıcılar", "Users"),
     "nav_admin_rewards": ("Ödüller ve sponsorlar", "Rewards and sponsors"),
-    # kullanıcı ana sayfa
     "welcome": ("Hoş geldin", "Welcome"),
     "see_rewards": ("Ödülleri gör", "See rewards"),
     "balance": ("Puan bakiyen", "Your balance"),
@@ -54,7 +50,6 @@ T = {
     "all_coupons": ("Tüm kuponlarım →", "All my coupons →"),
     "rule_hint": ("Her 1 litre temiz yağ = {n} puan. Karışık dökümlerde sadece ayrılan yağ puan kazandırır.",
                   "Every 1 litre of clean oil = {n} points. In mixed deposits only the separated oil earns points."),
-    # ödüller
     "rewards_sub": ("Sponsor markalardan ödüller", "Rewards from sponsor brands"),
     "your_balance": ("Bakiyen", "Balance"),
     "buy": ("Al", "Get"),
@@ -69,17 +64,14 @@ T = {
     "no_coupons_yet": ("Henüz kupon yok.", "No coupons yet."),
     "go_rewards": ("Ödül pazarına göz at →", "Browse rewards →"),
     "history_sub": ("Tüm dökümlerin", "All your deposits"),
-    # tablo başlıkları
     "date": ("Tarih", "Date"), "machine": ("Makine", "Machine"), "oil_col": ("Yağ", "Oil"),
     "other_col": ("Su / diğer", "Water / other"), "points_col": ("Puan", "Points"), "status": ("Durum", "Status"),
     "sponsor": ("Sponsor", "Sponsor"), "reward": ("Ödül", "Reward"), "stock": ("Stok", "Stock"),
     "category": ("Kategori", "Category"), "value": ("Değer", "Value"), "today": ("Bugün", "Today"),
     "total": ("Toplam", "Total"), "limit": ("Günlük sınır", "Daily limit"), "actions": ("İşlemler", "Actions"),
-    # notlar
     "note_mixed": ("Sıvının çoğu yağ değil", "Most of the liquid is not oil"),
     "note_limit": ("Günlük sınır aşıldı", "Daily limit exceeded"),
     "flagged": ("İşaretli", "Flagged"), "normal": ("Normal", "Normal"),
-    # yönetici
     "all_machines": ("Tüm makineler", "All machines"),
     "collected_oil": ("Toplanan yağ", "Collected oil"), "all_deposits": ("tüm dökümler", "all deposits"),
     "active_users": ("Aktif kullanıcı", "Active users"), "this_month": ("bu ay döküm yapan", "deposited this month"),
@@ -96,7 +88,6 @@ T = {
     "add_reward": ("Yeni ödül ekle", "Add a reward"), "add": ("Ekle", "Add"),
     "stock_hint": ("Stok (boş = sınırsız)", "Stock (empty = unlimited)"), "reward_name": ("Ödül adı", "Reward name"),
     "active": ("Aktif", "Active"), "hidden": ("Gizli", "Hidden"), "hide": ("Gizle", "Hide"), "show": ("Göster", "Show"),
-    # sınır yönetimi
     "limit_settings": ("Günlük sınır ayarı", "Daily limit setting"),
     "limit_global_hint": ("Tüm kullanıcılar için günlük puan kazandıran yağ sınırı (litre).",
                           "Daily oil limit that earns points, for every user (litres)."),
@@ -104,7 +95,6 @@ T = {
     "limited": ("Sınırlı", "Limited"), "no_limit": ("Sınırsız", "No limit"),
     "remove_limit": ("Sınırı kaldır", "Remove limit"), "enable_limit": ("Sınırı aç", "Turn limit on"),
     "reset_today": ("Bugünü sıfırla", "Reset today"),
-    # simülatör
     "sim_sub": ("Gerçek makinenin yerine ölçümü sen girersin · aynı puan hesabını kullanır",
                 "You enter what the machine measures · same points logic as the real machine"),
     "sim_title": ("Makine ölçer, puan hesaplanır", "The machine measures, points are calculated"),
@@ -123,27 +113,22 @@ T = {
     "sim_added": ("puan hesabına eklendi · yeni bakiye", "points added · new balance"),
     "sim_api": ("Gerçek makine aynı işlemi POST /api/deposit ile, X-Machine-Key başlığında kendi anahtarını göndererek yapar.",
                 "The real machine does the same via POST /api/deposit, sending its own key in the X-Machine-Key header."),
-    # US-12 günlük sınır açıklaması
     "limit_unpaid": ("Günlük sınır: {l} puan kazandırmadı", "Daily limit: {l} earned no points"),
-    # US-11 makine konumları
     "machines_sub": ("Yağını götürebileceğin noktalar", "Where you can bring your oil"),
     "status_available": ("Uygun", "Available"),
     "status_soon": ("Yakında boşaltılacak", "To be emptied soon"),
     "machines_hint": ("Yağ tankı %80 dolan makineler yakında boşaltılacak olarak görünür.",
                       "Machines whose oil tank is 80% full are shown as to be emptied soon."),
-    # US-10 ödül onayı
     "confirm_title": ("Ödülü onayla", "Confirm reward"),
     "confirm_cost": ("Fiyat", "Price"),
     "confirm_after": ("İşlemden sonra kalan puan", "Points left afterwards"),
     "confirm": ("Onayla", "Confirm"),
     "cancel": ("Vazgeç", "Cancel"),
     "msg_confirm_needed": ("Ödülü almak için onaylaman gerekiyor.", "Please confirm to get the reward."),
-    # US-09 makine anahtarı
     "machine_key": ("Makine anahtarı", "Machine key"),
     "machine_key_hint": ("Makine her dökümde bu anahtarı X-Machine-Key başlığıyla gönderir. Kimseyle paylaşmayın.",
                          "The machine sends this key in the X-Machine-Key header with every deposit. Do not share it."),
     "error": ("Hata", "Error"),
-    # AI asistanları
     "nav_assistant": ("AI asistan", "AI assistant"),
     "assistant_title": ("Operasyon asistanı", "Operations assistant"),
     "assistant_sub": ("Verilere kendisi bakar, öneri verir", "Looks at the data itself and makes suggestions"),
@@ -181,7 +166,6 @@ T = {
     "how2": ("Makine dökülen sıvıyı ölçer: saf yağ ve su/yabancı madde ayrı", "The machine measures the liquid: pure oil and water/other separately"),
     "how3": ("Sadece saf yağ puan kazandırır, günlük sınır uygulanır", "Only pure oil earns points, the daily limit applies"),
     "how4": ("Puan anında kullanıcının hesabına geçer", "Points go to the user's account instantly"),
-    # mesajlar
     "msg_bad_login": ("E-posta ya da şifre hatalı.", "Wrong email or password."),
     "msg_fill_all": ("Tüm alanları doldur; şifre en az 4 karakter olsun.", "Fill in every field; password needs 4+ characters."),
     "msg_email_taken": ("Bu e-posta ile zaten bir hesap var.", "An account with this email already exists."),

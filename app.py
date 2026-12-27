@@ -25,16 +25,14 @@ from i18n import LANGS, translate
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "oilpoint.db")
 
-# --- Kurallar ---
-POINTS_PER_LITER = 100      # 1 L saf yağ = 100 puan
-DEFAULT_DAILY_LIMIT_L = 5.0  # yönetici panelinden değiştirilebilir
-FULL_ALERT = 0.80           # tank %80 dolunca "toplama zamanı"
+POINTS_PER_LITER = 100
+DEFAULT_DAILY_LIMIT_L = 5.0
+FULL_ALERT = 0.80
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("OILPOINT_SECRET", "yerel-demo-anahtari")
 
 
-# ================================================================ veritabanı
 def get_db():
     if "db" not in g:
         g.db = sqlite3.connect(DB_PATH)
@@ -61,7 +59,6 @@ def init_db():
     db = sqlite3.connect(DB_PATH)
     with open(os.path.join(BASE_DIR, "schema.sql"), encoding="utf-8") as f:
         db.executescript(f.read())
-    # önceki sürümden kalan veritabanı için
     _add_column_if_missing(db, "users", "no_limit", "no_limit INTEGER NOT NULL DEFAULT 0")
     _add_column_if_missing(db, "users", "limit_reset_at", "limit_reset_at TEXT")
     _add_column_if_missing(db, "rewards", "title_en", "title_en TEXT")
@@ -70,7 +67,6 @@ def init_db():
     db.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('daily_limit_l', ?)", (str(DEFAULT_DAILY_LIMIT_L),))
     if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         seed(db)
-    # US-09: anahtarı olmayan her makineye (eski veritabanı dahil) ayrı, rastgele bir gizli anahtar ver
     for (mid,) in db.execute("SELECT id FROM machines WHERE api_key IS NULL OR api_key = ''").fetchall():
         db.execute("UPDATE machines SET api_key = ? WHERE id = ?", (new_machine_key(), mid))
     db.commit()
@@ -119,7 +115,6 @@ def seed(db):
     for r in rewards:
         db.execute("INSERT INTO rewards (sponsor, title, title_en, value, value_en, cost, stock, category)"
                    " VALUES (?,?,?,?,?,?,?,?)", r)
-    # Demo için son bir ayın örnek dökümleri (sabit tohumla, her kurulumda aynı)
     rng = random.Random(481)
     user_ids = [r[0] for r in db.execute("SELECT id FROM users WHERE role = 'user'")]
     for _ in range(48):
@@ -133,14 +128,13 @@ def seed(db):
                    (uid, rng.randint(1, 4), oil, round(total - oil, 2), pts, 1 if mixed else 0,
                     "mixed" if mixed else None,
                     f"2026-12-{rng.randint(1, 20):02d}T{rng.randint(9, 21):02d}:{rng.randint(0, 59):02d}:00"))
-        if uid not in (2, 3):  # Ayşe ve Mehmet'in bakiyesi sabit kalsın
+        if uid not in (2, 3):
             db.execute("UPDATE users SET points = points + ? WHERE id = ?", (pts, uid))
     for uid, rid, code in [(4, 2, "OIL-3F9A1C"), (5, 7, "OIL-77B0E2"), (6, 8, "OIL-A41D5B")]:
         db.execute("INSERT INTO redemptions (user_id, reward_id, code, created_at) VALUES (?,?,?,?)",
                    (uid, rid, code, "2026-12-18T12:00:00"))
 
 
-# ================================================================ dil, tema, yardımcılar
 def lang():
     return session.get("lang", "tr")
 
@@ -167,7 +161,6 @@ def used_today(user):
     """Bugün puana sayılan yağ (yönetici sıfırladıysa sıfırlamadan sonrası)."""
     start = date.today().isoformat() + "T00:00:00"
     if user["limit_reset_at"] and user["limit_reset_at"] > start:
-        # sıfırlama mikrosaniyeli saklanır; aynı saniyedeki eski dökümler sayılmaz
         start = user["limit_reset_at"]
     return get_db().execute("SELECT COALESCE(SUM(oil_l), 0) FROM deposits WHERE user_id = ? AND created_at > ?",
                             (user["id"], start)).fetchone()[0]
@@ -263,8 +256,7 @@ def toggle_theme():
     return redirect(request.referrer or url_for("index"))
 
 
-# ================================================================ döküm mantığı
-MAX_DEPOSIT_L = 20.0  # tek dökümde kabul edilen en fazla toplam sıvı
+MAX_DEPOSIT_L = 20.0
 
 
 def parse_measurement(oil, other):
@@ -276,7 +268,7 @@ def parse_measurement(oil, other):
             raise ValueError("not a number")
         if isinstance(v, str):
             v = v.strip().replace(",", ".")
-        v = float(v)  # sayı değilse ValueError / TypeError
+        v = float(v)
         if math.isnan(v) or math.isinf(v) or v < 0:
             raise ValueError("invalid amount")
         values.append(round(v, 2))
@@ -317,7 +309,6 @@ def process_deposit(qr_token, machine_id, oil_l, other_l):
     db.execute("INSERT INTO deposits (user_id, machine_id, oil_l, other_l, points, flagged, note, created_at)"
                " VALUES (?,?,?,?,?,?,?,?)",
                (user["id"], machine_id, oil_l, other_l, points, 1 if notes else 0, note,
-                # mikrosaniyeli: "bugünü sıfırla"dan hemen sonraki döküm de günlük kullanıma sayılsın
                 datetime.now().isoformat(timespec="microseconds")))
     db.execute("UPDATE users SET points = points + ? WHERE id = ?", (points, user["id"]))
     db.execute("UPDATE machines SET oil_l = MIN(oil_capacity_l, oil_l + ?), water_l = MIN(water_capacity_l, water_l + ?)"
@@ -329,7 +320,6 @@ def process_deposit(qr_token, machine_id, oil_l, other_l):
             "remaining_before": remaining}
 
 
-# ================================================================ giriş / kayıt
 @app.route("/")
 def index():
     user = current_user()
@@ -385,7 +375,6 @@ def logout():
     return redirect(url_for("login"))
 
 
-# ================================================================ kullanıcı sayfaları
 @app.route("/panel")
 @login_required
 def dashboard():
@@ -393,7 +382,6 @@ def dashboard():
     me = current_user()
     rows = db.execute("SELECT d.*, m.code, m.location FROM deposits d JOIN machines m ON m.id = d.machine_id"
                       " WHERE d.user_id = ? ORDER BY d.created_at DESC LIMIT 5", (me["id"],)).fetchall()
-    # US-12: sınır yüzünden puan kazandırmayan yağ = dökülen saf yağ - puana sayılan yağ (puan / 100)
     deposits = []
     for d in rows:
         unpaid = 0.0
@@ -447,7 +435,6 @@ def redeem(reward_id):
     if reward is None:
         abort(404)
     if request.form.get("confirm") != "1":
-        # US-10: onay penceresinden gelmeyen istek puan harcamaz
         flash(t("msg_confirm_needed"), "error")
     elif me["points"] < reward["cost"]:
         flash(t("msg_not_enough"), "error")
@@ -484,7 +471,6 @@ def coupons():
     return render_template("coupons.html", items=items)
 
 
-# ================================================================ yönetici sayfaları
 def machine_rows():
     rows = []
     for m in get_db().execute("SELECT * FROM machines ORDER BY id").fetchall():
@@ -632,7 +618,6 @@ def toggle_reward(reward_id):
     return redirect(url_for("admin_rewards"))
 
 
-# ================================================================ AI asistanları
 @app.route("/yonetici/asistan")
 @admin_required
 def admin_assistant():
@@ -655,7 +640,6 @@ def api_assistant():
     return jsonify(result)
 
 
-# ================================================================ makine simülatörü
 @app.route("/makine", methods=["GET", "POST"])
 @admin_required
 def simulator():
@@ -688,7 +672,6 @@ def api_deposit():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         data = {}
-    # 1) kimlik: anahtar bu makineye mi ait?
     key = request.headers.get("X-Machine-Key", "")
     try:
         machine_id = int(data.get("machine_id"))
@@ -700,7 +683,6 @@ def api_deposit():
     if not key or machine is None or not machine["api_key"] \
             or not hmac.compare_digest(key.encode(), machine["api_key"].encode()):
         return jsonify({"ok": False, "error": "unauthorized machine"}), 401
-    # 2) ölçüm: negatif, sayı olmayan ya da toplamı 20 L'yi geçen değerler reddedilir
     if "oil_l" not in data:
         return jsonify({"ok": False, "error": "invalid measurement"}), 400
     try:

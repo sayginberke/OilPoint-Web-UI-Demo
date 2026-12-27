@@ -1,4 +1,3 @@
-// OilPoint sohbet: hem yönetici asistan sayfası hem kullanıcı balonu bunu kullanır.
 function initChat(root) {
   var log = root.querySelector(".chat-log");
   var form = root.querySelector("form");
@@ -11,7 +10,7 @@ function initChat(root) {
     div.className = "msg " + role;
     var p = document.createElement("div");
     p.className = "bubble";
-    p.textContent = text;            // düz metin: güvenli
+    p.textContent = text;
     div.appendChild(p);
     if (tools && tools.length) {
       var chips = document.createElement("div");
